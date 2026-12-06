@@ -239,7 +239,7 @@ class Brain {
     if (!m.step(dt, st, c.n, c.t)) return;
     c.n.fear = m.fear;
     modelIntent = m.intent;
-    if (m.intent != before) {
+    if (m.intent != before || m.steps == 1) {
       petLog('model intent=${m.intentName} p=${m.prob.toStringAsFixed(2)} fear=${m.fear.toStringAsFixed(2)} step=${m.steps}');
     }
     _applyIntent(m.intent, c);

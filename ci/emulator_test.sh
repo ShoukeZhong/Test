@@ -85,6 +85,11 @@ tap_scroll() {  # 設定頁往下捲著找文字並點下去：tap_scroll 文字
 }
 to_top() { for k in 1 2 3; do adb shell input swipe $((SW / 2)) $((SH * 2 / 10)) $((SW / 2)) $((SH * 8 / 10)) 300; done; sleep 1; }
 eye_x() { plog | tail -n +$(($1 + 1)) | grep '\] tick ' | grep -oE 'eye=-?[0-9.]+' | tail -1 | cut -d= -f2; }
+wait_eye() {  # wait_eye 紀錄行數 秒數：等到那一行之後出現帶 eye= 的 tick，印出 eye.x
+  local e=""
+  for k in $(seq 1 "$2"); do e=$(eye_x "$1"); [ -n "$e" ] && break; sleep 1; done
+  echo "$e"
+}
 
 # 截圖裡真的看得到橘貓；輸出「像素數 重心x 重心y」
 pet_seen() { python3 ci/pet_visible.py "$OUT/$1.png" > "$OUT/pixels_$1.txt"; }
@@ -244,6 +249,8 @@ if tap_label "麥克風：聽得到你" t7; then
   sleep 8
   plog | grep -E 'mic |foreground|overlay (shown|hidden)' | tail -5 >> "$OUT/emulator_steps.txt"
   if plog | grep -q 'mic on'; then result "INFO T7 mic on inside overlay"; else result "INFO T7 mic did not start (see logcat)"; fi
+  # 模擬器的麥克風會一直送很大的雜音（12/06：一直觸發「突然大聲」、貓一直受驚），之後的測試要關掉
+  if tap_label "麥克風：聽得到你" t7off; then sleep 8; log "T7 mic switched off again"; fi
 else
   result "INFO T7 mic switch not found"
 fi
@@ -283,10 +290,10 @@ fi
 log "T11 parallax"
 if wait_log 'parallax on' 5; then
   adb emu sensor set acceleration 0:9.77622:0.813417 >> "$OUT/emulator_steps.txt" 2>&1; sleep 4
-  n0=$(plog | wc -l); sleep 2; e0=$(eye_x "$n0")
+  n0=$(plog | wc -l); e0=$(wait_eye "$n0" 10)
   if adb emu sensor set acceleration 5:8.4:0.8 >> "$OUT/emulator_steps.txt" 2>&1; then
-    n1=$(plog | wc -l); sleep 2; e1=$(eye_x "$n1")
-    sleep 7; n2=$(plog | wc -l); sleep 2; e2=$(eye_x "$n2")
+    n1=$(plog | wc -l); sleep 1; e1=$(wait_eye "$n1" 10)
+    sleep 8; n2=$(plog | wc -l); e2=$(wait_eye "$n2" 10)
     adb emu sensor set acceleration 0:9.77622:0.813417 >> "$OUT/emulator_steps.txt" 2>&1
     log "T11 eye.x upright=$e0 tilted=$e1 after9s=$e2"
     if [ -n "$e1" ] && [ -n "$e2" ] && awk "BEGIN{a=${e0:-0}; b=$e1; c=$e2; d=b-a; d=d<0?-d:d; r=c-a; r=r<0?-r:r; exit !(d > 0.5 && r < d / 2)}"; then

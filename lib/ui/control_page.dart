@@ -44,7 +44,7 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
 
   void _onOverlayMessage(dynamic msg) {
     if (msg is! Map || !mounted) return;
-    if (msg['type'] == 'passthrough') {
+    if (msg['type'] == 'passthrough_state') {
       setState(() => _pass = msg['on'] == true);
       return;
     }
@@ -285,7 +285,7 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
                 ? null
                 : (v) {
                     setState(() => _pass = v);
-                    FlutterOverlayWindow.shareData({'type': 'passthrough', 'on': v}).catchError((Object _) => false);
+                    FlutterOverlayWindow.shareData({'type': 'passthrough_set', 'on': v}).catchError((Object _) => false);
                   },
           ),
           const Divider(height: 32),

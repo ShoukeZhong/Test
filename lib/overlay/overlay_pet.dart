@@ -151,9 +151,12 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
     _touchSub = bridge.touches.listen(_onTouch);
     _shownSub = bridge.shown.listen((v) => v ? _onShown() : _onHidden());
     _passSub = bridge.passThrough.listen((on) {
+      final changed = on != _passThrough;
       _passThrough = on;
-      petLog('passthrough $on');
-      FlutterOverlayWindow.shareData({'type': 'passthrough', 'on': on}).catchError((Object _) => false);
+      if (changed) petLog('passthrough $on');
+      // 回報給控制 App。訊息類型和控制 App 送來的（passthrough_set）不同：
+      // 這個通道送出的訊息懸浮引擎自己也可能收到，同名會變成無限迴圈（CI 12/06 抓到）
+      FlutterOverlayWindow.shareData({'type': 'passthrough_state', 'on': on}).catchError((Object _) => false);
     });
     _msgSub = FlutterOverlayWindow.overlayListener.listen(_onMessage);
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
@@ -329,8 +332,9 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
 
   // ---------------- 控制 App 傳來的設定 ----------------
   void _onMessage(dynamic msg) {
-    if (msg is Map && msg['type'] == 'passthrough') {
-      bridge.setPassThrough(msg['on'] == true);
+    if (msg is Map && msg['type'] == 'passthrough_set') {
+      final on = msg['on'] == true;
+      if (on != _passThrough) bridge.setPassThrough(on);
       return;
     }
     if (msg is! Map || msg['type'] != 'profile') return;
