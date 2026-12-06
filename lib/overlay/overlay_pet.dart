@@ -3,7 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import '../anim/pet_painter.dart';
@@ -13,6 +15,8 @@ import '../sense/camera_sensor.dart';
 import '../sense/mic_sensor.dart';
 import '../sim/brain.dart';
 import '../sim/cat.dart';
+import '../sim/model_driver.dart';
+import '../sim/reaction_core.dart';
 import '../sim/simulator.dart';
 import '../sim/stimuli.dart';
 import '../sim/util.dart';
@@ -52,6 +56,7 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
   StreamSubscription<RawTouch>? _touchSub;
   StreamSubscription<dynamic>? _msgSub;
   StreamSubscription<bool>? _shownSub;
+  StreamSubscription<bool>? _passSub;
 
   ScreenMetrics m = ScreenMetrics.fallback;
   PetProfile profile = PetProfile();
@@ -111,6 +116,22 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
   bool _sleepy = false;
   Offset _touchDp = Offset.zero;
 
+  // ---- 反應核心（模型大腦） ----
+  ReactionCore? _core;
+  bool _coreLoading = false;
+  String? _coreError;
+
+  // ---- 舞台深度 C：視差（手機一歪，眼睛位置跟著偏，看得到貓的側面） ----
+  StreamSubscription<AccelerometerEvent>? _accSub;
+  final vm.Vector3 _gLp = vm.Vector3.zero(); // 重力方向（去抖）
+  final vm.Vector3 _g0 = vm.Vector3.zero(); // 慢慢跟上的基準：手機停在某個角度，畫面會慢慢回正
+  bool _gInit = false;
+  int _accMs = 0;
+  vm.Vector2? _eye;
+
+  // ---- 透明模式（點擊穿過貓） ----
+  bool _passThrough = false;
+
   // ---- 效能紀錄（每 2 秒一次，也送回控制 App 顯示） ----
   final List<FrameTiming> _timings = [];
   double _perfT = 0;
@@ -129,6 +150,11 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
     bridge.listen();
     _touchSub = bridge.touches.listen(_onTouch);
     _shownSub = bridge.shown.listen((v) => v ? _onShown() : _onHidden());
+    _passSub = bridge.passThrough.listen((on) {
+      _passThrough = on;
+      petLog('passthrough $on');
+      FlutterOverlayWindow.shareData({'type': 'passthrough', 'on': on}).catchError((Object _) => false);
+    });
     _msgSub = FlutterOverlayWindow.overlayListener.listen(_onMessage);
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
   }
@@ -162,6 +188,87 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
     if (mounted) setState(() {}); // 3D 畫面恢復自動更新
     _ensure3d();
     await _applySensors();
+    _applyParallax();
+    await _applyBrain();
+  }
+
+  // ---------------- 大腦：v0.3 規則／反應核心 ----------------
+  Future<void> _applyBrain() async {
+    final sm = sim;
+    if (sm == null) return;
+    if (profile.brain != 1) {
+      if (sm.brain.model != null) sm.brain.setModel(null);
+      return;
+    }
+    if (sm.brain.model != null) return;
+    final core = await _loadCore();
+    if (core != null && profile.brain == 1 && sm.brain.model == null) sm.brain.setModel(ModelDriver(core, sm.rng));
+  }
+
+  Future<ReactionCore?> _loadCore() async {
+    if (_core != null || _coreError != null || _coreLoading) return _core;
+    _coreLoading = true;
+    final sw = Stopwatch()..start();
+    try {
+      final j = await rootBundle.loadString('assets/models/reaction_core.json');
+      final b = await rootBundle.load('assets/models/reaction_core.bin');
+      final c = ReactionCore.fromBytes(j, b);
+      _core = c;
+      petLog('brain model ready in ${sw.elapsedMilliseconds} ms params=${c.paramCount}');
+    } catch (e) {
+      _coreError = '$e';
+      petLog('brain model unavailable: $e');
+    } finally {
+      _coreLoading = false;
+    }
+    return _core;
+  }
+
+  // ---------------- 舞台深度 C：視差 ----------------
+  void _applyParallax() {
+    final want = !_paused && profile.parallax && profile.look == 1;
+    if (want && _accSub == null) {
+      _gInit = false;
+      _accMs = 0;
+      _accSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen(_onAccel, onError: (Object e) {
+        petLog('parallax sensor error: $e');
+        _accSub?.cancel();
+        _accSub = null;
+      });
+      petLog('parallax on');
+    } else if (!want && _accSub != null) {
+      _accSub!.cancel();
+      _accSub = null;
+      _eye = null;
+      petLog('parallax off');
+    }
+  }
+
+  void _onAccel(AccelerometerEvent e) {
+    final now = _clock.elapsedMilliseconds;
+    final dt = _accMs == 0 ? 0.02 : clampD((now - _accMs) / 1000, 0.001, 0.2);
+    _accMs = now;
+    final g = vm.Vector3(e.x, e.y, e.z);
+    final len = g.length;
+    if (len < 1) return; // 自由落體或感測器還沒準備好
+    g.scale(1 / len);
+    if (!_gInit) {
+      _gLp.setFrom(g);
+      _g0.setFrom(g);
+      _gInit = true;
+      return;
+    }
+    _gLp.add((g - _gLp)..scale(1 - math.exp(-dt / 0.08))); // 去掉手抖〔估〕
+    _g0.add((_gLp - _g0)..scale(1 - math.exp(-dt / 2.5))); // 約 2.5 秒回正〔估〕
+  }
+
+  /// 眼睛偏移（世界單位）。重力方向偏離基準多少，眼睛就往那邊移；最多看到約 19° 的側面〔估〕
+  vm.Vector2? _eyeShift() {
+    if (_accSub == null || !_gInit) return null;
+    final dist = m.height / s / 2 / math.tan(15 * math.pi / 180); // 和 WindowCamera 的 fovY 30° 一致
+    final dx = clampD(_gLp.x - _g0.x, -0.35, 0.35);
+    final dz = clampD(_gLp.z - _g0.z, -0.35, 0.35);
+    return vm.Vector2(-dx * dist, dz * dist * 0.6);
   }
 
   /// 第一次需要 3D 時才載入；這支手機不支援（Flutter GPU 沒開、驅動不行）就記下原因、退回 2D
@@ -194,6 +301,8 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
     cam?.stop();
     mic = null;
     cam = null;
+    _accSub?.cancel();
+    _accSub = null;
     final st = sim?.stim;
     if (st != null) {
       st.micOn = false;
@@ -209,6 +318,8 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
     _ticker.dispose();
     _touchSub?.cancel();
     _shownSub?.cancel();
+    _passSub?.cancel();
+    _accSub?.cancel();
     _msgSub?.cancel();
     if (_purrOn) bridge.haptic('purr_off');
     mic?.stop();
@@ -218,6 +329,10 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
 
   // ---------------- 控制 App 傳來的設定 ----------------
   void _onMessage(dynamic msg) {
+    if (msg is Map && msg['type'] == 'passthrough') {
+      bridge.setPassThrough(msg['on'] == true);
+      return;
+    }
     if (msg is! Map || msg['type'] != 'profile') return;
     final next = PetProfile.fromJson(Map<String, dynamic>.from(msg['data'] as Map));
     final oldS = s;
@@ -237,8 +352,10 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
       w.setBounds(_minX, _maxX, _topY);
       if (_win == _Win.small && !_transition) _beginTransition(_smallRect(), _Win.small);
     }
-    petLog('profile updated traits=${next.traits.toJson()} scale=${next.scale}');
+    petLog('profile updated traits=${next.traits.toJson()} scale=${next.scale} brain=${next.brain} parallax=${next.parallax}');
     _applySensors();
+    _applyParallax();
+    _applyBrain();
   }
 
   Future<void> _applySensors() async {
@@ -307,7 +424,8 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
   // ---------------- 3D：把 2D 模擬的位置、方向、速度套到 3D 模型 ----------------
   void _update3d(double dt, Simulator sm, RigFrame f, Placement p) {
     final p3 = _p3!;
-    p3.frame(screen: Size(m.width, m.height), floorY: floorY, s: s, window: _win == _Win.full ? _fullRect : _winRect);
+    _eye = _eyeShift();
+    p3.frame(screen: Size(m.width, m.height), floorY: floorY, s: s, window: _win == _Win.full ? _fullRect : _winRect, eyeShift: _eye);
     final place = vm.Matrix4.translationValues(p.pivotW.x, p.pivotW.y, 0)
         .multiplied(vm.Matrix4.rotationZ(p.angle))
         .multiplied(vm.Matrix4.translationValues(-p.pivotB.x, -p.pivotB.y, 0));
@@ -357,6 +475,9 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
       'charging': pw?.charging,
       'sleepy': _sleepy,
       'err': _p3Error,
+      'brain': sim?.brain.model == null ? 'rules' : 'model',
+      'brainErr': _coreError,
+      'pass': _passThrough,
     };
     petLog('perf look=$look fps=${fps.toStringAsFixed(1)} '
         'ui50=${(r['ui50'] as double).toStringAsFixed(1)} ui90=${(r['ui90'] as double).toStringAsFixed(1)} '
@@ -627,7 +748,10 @@ class _OverlayPetState extends State<OverlayPet> with SingleTickerProviderStateM
       backPx = sp(p3.backPoint);
       headPx = sp(p3.headCenter);
     }
-    petLog('tick look=${_use3d ? '3d' : '2d'} act=${sm.brain.act.name} mode=${body.mode.name} win=${_win.name} '
+    final e = _eye;
+    final brain = sm.brain.model == null ? 'rules' : 'model:${ReactionCore.expectedIntents[sm.brain.modelIntent]}';
+    petLog('tick look=${_use3d ? '3d' : '2d'} brain=$brain act=${sm.brain.act.name} mode=${body.mode.name} win=${_win.name} '
+        '${e == null ? '' : 'eye=${e.x.toStringAsFixed(1)},${e.y.toStringAsFixed(1)} '}'
         'x=${sm.loco.x.toStringAsFixed(1)} vx=${sm.loco.vx.toStringAsFixed(1)} back=$backPx head=$headPx '
         'fear=${sm.needs.fear.toStringAsFixed(2)} fatigue=${sm.needs.fatigue.toStringAsFixed(2)} (physical px)');
   }

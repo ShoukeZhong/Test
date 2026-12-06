@@ -4,4 +4,21 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application>
+        <!-- [Pet Life 新增] 透明模式的快速設定方塊與通知按鈕 -->
+        <service
+            android:name=".PetPassThroughTile"
+            android:exported="true"
+            android:icon="@drawable/notification_icon"
+            android:label="寵物透明模式"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".PetPassThroughReceiver"
+            android:exported="false" />
+    </application>
 </manifest>

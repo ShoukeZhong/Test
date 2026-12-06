@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'cat.dart';
+import 'model_driver.dart';
 import 'motor.dart';
 import 'needs.dart';
 import 'profile.dart';
@@ -67,6 +68,41 @@ class Brain {
   double flinch = 0;
   Posture restPosture = Posture.sit;
 
+  /// 反應核心（學出來的大腦）。null = 用 v0.3 規則決定行為。
+  /// 打開時，「想做什麼」由模型每 0.1 秒決定一次，行為怎麼演（走去哪、什麼姿勢）仍用下面的規則。
+  ModelDriver? model;
+
+  /// 模型這一步選的意圖（編號同 ReactionCore.expectedIntents）
+  int modelIntent = 0;
+
+  /// 模型說「被摸」時是哪一種：0 享受、1 不耐煩、2 拒絕
+  int _petBranch = 0;
+
+  /// 意圖 → 行為（物種包第一版：用既有的行為和動畫演出）
+  static const List<Act> intentAct = [
+    Act.rest, Act.sleep, Act.explore, Act.groom, Act.watch, Act.startle, Act.affection, Act.petted, Act.petted, Act.petted,
+  ];
+
+  /// 切換大腦：[d] = null 用規則；切換時清掉模型的短期狀態，並從目前的行為接著做
+  void setModel(ModelDriver? d) {
+    model = d;
+    if (d != null) {
+      d.reset();
+      d.intent = switch (act) {
+        Act.sleep => 1,
+        Act.explore => 2,
+        Act.groom => 3,
+        Act.watch => 4,
+        Act.startle => 5,
+        Act.affection => 6,
+        Act.petted => 7,
+        _ => 0,
+      };
+      modelIntent = d.intent;
+    }
+    petLog('brain ${d == null ? 'rules' : 'model'}');
+  }
+
   static double _pw(double x, double p) => math.pow(x, p).toDouble();
 
   bool get asleep => act == Act.sleep && phase == 1;
@@ -97,6 +133,8 @@ class Brain {
       _start(Act.land, c);
     } else if (act == Act.held) {
       _start(Act.land, c); // 保險：不在手上也沒落地事件時，直接當作落地
+    } else if (model != null) {
+      _modelStep(dt, c);
     } else {
       _reactive(c);
     }
@@ -189,8 +227,44 @@ class Brain {
     }
   }
 
+  // ---------------- 反應核心：由模型決定想做什麼 ----------------
+  void _modelStep(double dt, BrainCtx c) {
+    final st = c.stim;
+    // 外觀上的小反射（耳朵一縮）照舊；要不要躲、要不要醒，交給模型
+    if (st.loudOnset) flinch = 0.5;
+    if (st.poke) flinch = 0.35;
+    if (!asleep && st.motionBurst) flinch = 0.4;
+    final m = model!;
+    final before = m.intent;
+    if (!m.step(dt, st, c.n, c.t)) return;
+    c.n.fear = m.fear;
+    modelIntent = m.intent;
+    if (m.intent != before) {
+      petLog('model intent=${m.intentName} p=${m.prob.toStringAsFixed(2)} fear=${m.fear.toStringAsFixed(2)} step=${m.steps}');
+    }
+    _applyIntent(m.intent, c);
+  }
+
+  void _applyIntent(int i, BrainCtx c) {
+    final a = intentAct[i];
+    if (a == Act.petted) {
+      if (c.stim.sinceStroke > 1.2) return; // 沒人在摸：不能演「被摸」
+      _petBranch = i - 7;
+      if (act != Act.petted) _start(Act.petted, c);
+      return;
+    }
+    if (a != act) _start(a, c);
+  }
+
   // ---------------- 選擇下一個行為（效用 + softmax 隨機） ----------------
   void _choose(BrainCtx c) {
+    if (model != null) {
+      // 目前的行為自己結束了：照模型最近的選擇；它要換的話，下一步（0.1 秒內）就會換
+      var a = intentAct[modelIntent];
+      if (a == Act.petted && c.stim.sinceStroke > 1.2) a = Act.rest;
+      _start(a, c);
+      return;
+    }
     final n = c.n, t = c.t;
     final u = <Act, double>{
       Act.rest: 0.14,
@@ -498,7 +572,14 @@ class Brain {
     intent.posture = Posture.loaf;
     intent.gazeX = null;
 
-    if (pleasure > 0.35 && overstim < 0.75) {
+    final branch = model != null
+        ? _petBranch
+        : (pleasure > 0.35 && overstim < 0.75)
+            ? 0
+            : (overstim < 1 && pleasure > 0.08)
+                ? 1
+                : 2;
+    if (branch == 0) {
       intent.purr = true;
       intent.eyes = 0.35;
       intent.lookAtViewer = 0.35;
@@ -507,7 +588,7 @@ class Brain {
       intent.knead = c.t.sociability > 0.6 ? 0.6 : 0;
       c.n.loneliness = math.max(0.0, c.n.loneliness - dt * 0.02);
       c.n.fear = math.max(0.0, c.n.fear - dt * 0.03);
-    } else if (overstim < 1 && pleasure > 0.08) {
+    } else if (branch == 1) {
       intent.tailLash = 0.7; // 警告：尾巴開始甩
       intent.earsBack = 0.5;
       intent.eyes = 0.8;

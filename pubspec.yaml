@@ -1,7 +1,7 @@
 name: pet_overlay
 description: Pet Overlay — 住在手機螢幕上的貓（懸浮視窗，MVP）
 publish_to: 'none'
-version: 0.4.0+4
+version: 0.5.0+5
 
 environment:
   sdk: ^3.4.0
@@ -19,6 +19,8 @@ dependencies:
   # 3D 可行性實驗：Flutter GPU 上的 3D 引擎（需 Flutter 3.47+ stable，並在 AndroidManifest 開啟 Flutter GPU）
   flutter_scene: ^0.24.3
   vector_math: ^2.1.4
+  # 舞台深度 C（視差）：讀加速度計得到重力方向
+  sensors_plus: ^7.0.0
 
 dev_dependencies:
   flutter_test:
@@ -29,3 +31,6 @@ flutter:
   assets:
     # Khronos glTF Sample Assets 的 Fox（授權見 assets/models/Fox.LICENSE.md）
     - assets/models/Fox.glb
+    # 反應核心（model/export.py 匯出；第 0 階段：向 v0.3 規則學來的小 GRU）
+    - assets/models/reaction_core.json
+    - assets/models/reaction_core.bin

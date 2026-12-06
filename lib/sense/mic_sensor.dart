@@ -68,6 +68,7 @@ class MicSensor {
     }
     final zcr = zc / n;
     final voiceLike = rel > 10 && zcr > 0.02 && zcr < 0.25;
+    stim.voiceNow = voiceLike;
     stim.voiceSeconds = voiceLike ? stim.voiceSeconds + chunkSec : math.max(0.0, stim.voiceSeconds - chunkSec * 2);
     _lastDb = db;
   }
@@ -82,6 +83,7 @@ class MicSensor {
     }
     running = false;
     stim.micOn = false;
+    stim.voiceNow = false;
   }
 
   void dispose() {

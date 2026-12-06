@@ -31,6 +31,8 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
   Timer? _saveDebounce;
   StreamSubscription<dynamic>? _overlaySub;
   final Map<String, Map<dynamic, dynamic>> _perf = {}; // '2d' / '3d' → 懸浮視窗最近一次回報
+  bool _pass = false; // 透明模式（懸浮視窗回報的實際狀態）
+  Map<dynamic, dynamic>? _lastPerf;
 
   @override
   void initState() {
@@ -41,8 +43,17 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
   }
 
   void _onOverlayMessage(dynamic msg) {
-    if (msg is! Map || msg['type'] != 'perf' || !mounted) return;
-    setState(() => _perf[msg['look'] as String? ?? '2d'] = msg);
+    if (msg is! Map || !mounted) return;
+    if (msg['type'] == 'passthrough') {
+      setState(() => _pass = msg['on'] == true);
+      return;
+    }
+    if (msg['type'] != 'perf') return;
+    setState(() {
+      _perf[msg['look'] as String? ?? '2d'] = msg;
+      _lastPerf = msg;
+      _pass = msg['pass'] == true;
+    });
   }
 
   @override
@@ -233,6 +244,50 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
           const SizedBox(height: 6),
           ..._perfLines(theme),
           if (p.look == 1) Text(foxCredit, style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)),
+          if (p.look == 1)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('視差：手機一歪就看到側面'),
+              subtitle: const Text('舞台深度 C；手機停在一個角度時，畫面會在約 2.5 秒內慢慢回正'),
+              value: p.parallax,
+              onChanged: (v) {
+                p.parallax = v;
+                _changed();
+              },
+            ),
+          const SizedBox(height: 12),
+          Text('大腦', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          SegmentedButton<int>(
+            segments: [
+              for (var i = 0; i < PetProfile.brainLabels.length; i++) ButtonSegment(value: i, label: Text(PetProfile.brainLabels[i])),
+            ],
+            selected: {p.brain},
+            onSelectionChanged: (v) {
+              p.brain = v.first;
+              _changed();
+            },
+          ),
+          const SizedBox(height: 4),
+          Text(
+            p.brain == 1
+                ? '反應核心是第 0 階段的模型：每 0.1 秒決定一次牠想做什麼，現在是向 v0.3 規則學來的。'
+                    '${_lastPerf?['brainErr'] is String ? '\n模型載入失敗，改用規則：${_lastPerf!['brainErr']}' : ''}'
+                : 'v0.3 規則：手寫的規則決定牠想做什麼。',
+            style: theme.textTheme.bodySmall,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('透明模式：點擊會穿過貓'),
+            subtitle: const Text('貓擋到按鈕時打開；也可以從下拉選單的「寵物透明模式」方塊或通知上的按鈕切換'),
+            value: _pass,
+            onChanged: !_active
+                ? null
+                : (v) {
+                    setState(() => _pass = v);
+                    FlutterOverlayWindow.shareData({'type': 'passthrough', 'on': v}).catchError((Object _) => false);
+                  },
+          ),
           const Divider(height: 32),
           TextField(
             controller: _name,

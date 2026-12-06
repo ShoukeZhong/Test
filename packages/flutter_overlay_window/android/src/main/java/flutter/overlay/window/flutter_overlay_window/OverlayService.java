@@ -232,6 +232,8 @@ public class OverlayService extends Service implements View.OnTouchListener {
         moveOverlay(dx, dy, null);
         // [Pet Life 新增] 視窗已經加到畫面上：通知 Dart 端開始（量螢幕、擺視窗、開感測）
         if (petWindow != null) petWindow.invokeMethod("shown", null);
+        // [Pet Life 新增] 上次開著透明模式：接著維持
+        petApplyPassThrough();
         return START_NOT_STICKY;
     }
 
@@ -504,6 +506,7 @@ public class OverlayService extends Service implements View.OnTouchListener {
                 params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
             }
+            petPassParams(params, PetPassThrough.isOn(this)); // [Pet Life 新增]
             windowManager.updateViewLayout(flutterView, params);
             result.success(true);
         } else {
@@ -798,6 +801,10 @@ public class OverlayService extends Service implements View.OnTouchListener {
                     case "power":
                         result.success(petPower());
                         break;
+                    case "passthrough_set":
+                        PetPassThrough.set(this, Boolean.TRUE.equals(call.argument("on")));
+                        result.success(true);
+                        break;
                     default:
                         result.notImplemented();
                 }
@@ -806,6 +813,34 @@ public class OverlayService extends Service implements View.OnTouchListener {
                 result.error("PET", String.valueOf(e), null);
             }
         });
+    }
+
+    // 透明模式：FLAG_NOT_TOUCHABLE 讓觸控穿過視窗。Android 12 起，觸控要穿過「別的 App 的視窗」，
+    // 該視窗的不透明度不能超過 0.8（InputManager 的 maximum obscuring opacity），所以同時把 alpha 降到 0.8；
+    // 貓看起來稍微淡一點，也剛好提醒「現在摸不到牠」。
+    static void petApplyPassThrough() {
+        OverlayService s = instance;
+        if (s == null || s.flutterView == null || s.windowManager == null) return;
+        boolean on = PetPassThrough.isOn(s);
+        WindowManager.LayoutParams params = (WindowManager.LayoutParams) s.flutterView.getLayoutParams();
+        s.petPassParams(params, on);
+        s.windowManager.updateViewLayout(s.flutterView, params);
+        if (s.petWindow != null) s.petWindow.invokeMethod("passthrough", on);
+        updateNotification();
+        Log.i("PetOverlay", "passthrough applied " + on + " flags=0x" + Integer.toHexString(params.flags) + " alpha=" + params.alpha);
+    }
+
+    private void petPassParams(WindowManager.LayoutParams params, boolean on) {
+        if (!isOverlayWindowVisible) return;
+        if (on) {
+            params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            params.alpha = Math.min(params.alpha, MAXIMUM_OPACITY_ALLOWED_FOR_S_AND_HIGHER);
+        } else {
+            boolean base = (windowSetup.getFlag() & WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) != 0;
+            if (!base) params.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            params.alpha = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windowSetup.getFlag() == clickableFlag)
+                    ? MAXIMUM_OPACITY_ALLOWED_FOR_S_AND_HIGHER : 1f;
+        }
     }
 
     // 耗電量測：BatteryManager 的瞬間電流（µA）。正負號依廠商而異、充電中沒有意義，
@@ -929,7 +964,13 @@ public class OverlayService extends Service implements View.OnTouchListener {
                 PendingIntent.FLAG_IMMUTABLE : PendingIntent.FLAG_UPDATE_CURRENT;
         PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, pendingFlags);
 
+        // [Pet Life 新增] 通知上的「透明模式」按鈕
+        Intent passIntent = new Intent(this, PetPassThroughReceiver.class).setAction(PetPassThrough.ACTION_TOGGLE);
+        PendingIntent passPending = PendingIntent.getBroadcast(this, 7, passIntent, pendingFlags | PendingIntent.FLAG_UPDATE_CURRENT);
+        String passLabel = PetPassThrough.isOn(this) ? "關閉透明模式" : "透明模式（點擊穿過貓）";
+
         return new NotificationCompat.Builder(this, OverlayConstants.CHANNEL_ID)
+                .addAction(R.drawable.notification_icon, passLabel, passPending)
                 .setContentTitle(windowSetup.getOverlayTitle())
                 .setContentText(windowSetup.getOverlayContent())
                 .setSmallIcon(resolveNotificationIcon())

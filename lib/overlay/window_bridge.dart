@@ -45,10 +45,15 @@ class WindowBridge {
   final StreamController<bool> _shown = StreamController<bool>.broadcast();
   Stream<bool> get shown => _shown.stream;
 
+  /// 原生端通知：透明模式（點擊穿過貓）開／關；從快速設定、通知或 App 切換都會送來
+  final StreamController<bool> _pass = StreamController<bool>.broadcast();
+  Stream<bool> get passThrough => _pass.stream;
+
   void listen() {
     _window.setMethodCallHandler((call) async {
       if (call.method == 'shown') _shown.add(true);
       if (call.method == 'hidden') _shown.add(false);
+      if (call.method == 'passthrough') _pass.add(call.arguments == true);
       return null;
     });
     _touch.setMessageHandler((msg) async {
@@ -90,6 +95,17 @@ class WindowBridge {
       return await _window.invokeMethod<bool>('place', {'x': x, 'y': y, 'w': w, 'h': h}) ?? false;
     } catch (e) {
       petLog('place failed: $e');
+      return false;
+    }
+  }
+
+  /// 透明模式：開啟時視窗不接收觸控（點擊會穿過貓），並把不透明度降到 0.8
+  /// （Android 12 起，要讓點擊穿過別的 App 的視窗，該視窗不透明度不能超過 0.8）
+  Future<bool> setPassThrough(bool on) async {
+    try {
+      return await _window.invokeMethod<bool>('passthrough_set', {'on': on}) ?? false;
+    } catch (e) {
+      petLog('passthrough failed: $e');
       return false;
     }
   }

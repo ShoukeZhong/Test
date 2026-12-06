@@ -1,0 +1,126 @@
+{
+ "format": "pet-reaction-core",
+ "version": 1,
+ "schema": "phase0-33",
+ "dt": 0.1,
+ "temperature": 0.8,
+ "features": [
+  "touch_head",
+  "touch_cheek",
+  "touch_back",
+  "touch_belly",
+  "touch_tail",
+  "touch_legs",
+  "touch_stroking",
+  "touch_speed",
+  "touch_poke",
+  "mic_on",
+  "sound_level",
+  "sound_loud_onset",
+  "voice_now",
+  "cam_on",
+  "cam_motion",
+  "cam_motion_burst",
+  "need_fatigue",
+  "need_boredom",
+  "need_loneliness",
+  "trait_activity",
+  "trait_sociability",
+  "trait_fearfulness",
+  "trait_impulsiveness",
+  "prev_rest",
+  "prev_sleep",
+  "prev_explore",
+  "prev_groom",
+  "prev_watch",
+  "prev_avoid",
+  "prev_approach",
+  "prev_enjoy_pet",
+  "prev_annoyed",
+  "prev_refuse"
+ ],
+ "intents": [
+  "rest",
+  "sleep",
+  "explore",
+  "groom",
+  "watch",
+  "avoid",
+  "approach",
+  "enjoy_pet",
+  "annoyed",
+  "refuse"
+ ],
+ "embed": 64,
+ "hidden": 128,
+ "count": 78091,
+ "sha256": "d7a4919ca6eeab1b55d0039fb95a0f104017554251f0b06e2a5652a5fdbff1b2",
+ "source": "r2",
+ "tensors": {
+  "inp.0.weight": {
+   "shape": [
+    64,
+    33
+   ],
+   "offset": 0
+  },
+  "inp.0.bias": {
+   "shape": [
+    64
+   ],
+   "offset": 2112
+  },
+  "gru.weight_ih_l0": {
+   "shape": [
+    384,
+    64
+   ],
+   "offset": 2176
+  },
+  "gru.weight_hh_l0": {
+   "shape": [
+    384,
+    128
+   ],
+   "offset": 26752
+  },
+  "gru.bias_ih_l0": {
+   "shape": [
+    384
+   ],
+   "offset": 75904
+  },
+  "gru.bias_hh_l0": {
+   "shape": [
+    384
+   ],
+   "offset": 76288
+  },
+  "intent.weight": {
+   "shape": [
+    10,
+    128
+   ],
+   "offset": 76672
+  },
+  "intent.bias": {
+   "shape": [
+    10
+   ],
+   "offset": 77952
+  },
+  "fear.weight": {
+   "shape": [
+    1,
+    128
+   ],
+   "offset": 77962
+  },
+  "fear.bias": {
+   "shape": [
+    1
+   ],
+   "offset": 78090
+  }
+ }
+}

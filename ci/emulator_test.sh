@@ -10,6 +10,9 @@
 #  T8 按「收起來」→ 懸浮視窗消失
 #  T1–T7 用 2D 外觀跑（穩定的回歸測試）；最後才切 3D，避免 3D 拖垮模擬器時前面的結果也拿不到：
 #  T9 切到「3D 實驗」→ 3D 引擎（flutter_scene／Flutter GPU）載入 → 桌面上看得到、會動 → 摸背 → 2D／3D 效能
+#  T11 視差（3D）：模擬器的加速度計改成歪一邊 → 眼睛偏移變大 → 幾秒後慢慢回正
+#  T12 大腦切到「反應核心（模型）」→ 模型載入 → 每 0.1 秒選意圖 → 摸背會有反應
+#  T10 透明模式：設定頁開關 → 視窗加上 NOT_TOUCHABLE、點貓沒反應 → 快速設定方塊關掉
 #  （模擬器用 CPU 模擬 GPU，數字只當參考，實機才準）
 set -u
 OUT=ci-out
@@ -64,6 +67,24 @@ tap_label() {  # 從畫面上找文字並點下去
   log "tap '$1' at $xy"
   adb shell input tap $xy
 }
+
+tap_scroll() {  # 設定頁往下捲著找文字並點下去：tap_scroll 文字 名稱
+  local xy=""
+  for k in 0 1 2 3 4 5; do
+    dismiss_dialogs
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/ui_$2.xml" > /dev/null 2>&1
+    if xy=$(python3 ci/find_tap.py "$OUT/ui_$2.xml" "$1"); then
+      log "tap '$1' at $xy (scrolled $k)"
+      adb shell input tap $xy
+      return 0
+    fi
+    adb shell input swipe $((SW / 2)) $((SH * 7 / 10)) $((SW / 2)) $((SH * 4 / 10)) 400; sleep 1
+  done
+  return 1
+}
+to_top() { for k in 1 2 3; do adb shell input swipe $((SW / 2)) $((SH * 2 / 10)) $((SW / 2)) $((SH * 8 / 10)) 300; done; sleep 1; }
+eye_x() { plog | tail -n +$(($1 + 1)) | grep '\] tick ' | grep -oE 'eye=-?[0-9.]+' | tail -1 | cut -d= -f2; }
 
 # 截圖裡真的看得到橘貓；輸出「像素數 重心x 重心y」
 pet_seen() { python3 ci/pet_visible.py "$OUT/$1.png" > "$OUT/pixels_$1.txt"; }
@@ -256,6 +277,84 @@ if tap_label "3D 實驗" t9; then
   result "INFO T9 3D perf: $(tail -1 "$OUT/perf_3d.txt" | sed 's/.*perf //')"
 else
   result "FAIL T9 look switch not found"
+fi
+
+# ---- T11（視差）----
+log "T11 parallax"
+if wait_log 'parallax on' 5; then
+  adb emu sensor set acceleration 0:9.77622:0.813417 >> "$OUT/emulator_steps.txt" 2>&1; sleep 4
+  n0=$(plog | wc -l); sleep 2; e0=$(eye_x "$n0")
+  if adb emu sensor set acceleration 5:8.4:0.8 >> "$OUT/emulator_steps.txt" 2>&1; then
+    n1=$(plog | wc -l); sleep 2; e1=$(eye_x "$n1")
+    sleep 7; n2=$(plog | wc -l); sleep 2; e2=$(eye_x "$n2")
+    adb emu sensor set acceleration 0:9.77622:0.813417 >> "$OUT/emulator_steps.txt" 2>&1
+    log "T11 eye.x upright=$e0 tilted=$e1 after9s=$e2"
+    if [ -n "$e1" ] && [ -n "$e2" ] && awk "BEGIN{a=${e0:-0}; b=$e1; c=$e2; d=b-a; d=d<0?-d:d; r=c-a; r=r<0?-r:r; exit !(d > 0.5 && r < d / 2)}"; then
+      result "PASS T11 parallax: tilt moves the eye (x ${e0:-none} -> $e1) and it settles back ($e2)"
+    else
+      result "FAIL T11 parallax eye.x upright=${e0:-none} tilted=${e1:-none} after9s=${e2:-none}"
+    fi
+  else
+    result "INFO T11 adb emu sensor not available"
+  fi
+else
+  result "FAIL T11 parallax never turned on ($(plog | grep -oE 'parallax [a-z]+.*' | tail -1))"
+fi
+
+# ---- T12（反應核心）----
+log "T12 model brain"
+launch; sleep 4; to_top
+if tap_scroll "反應核心（模型）" t12; then
+  if wait_log 'brain model ready\|brain model unavailable' 20; then
+    r=$(plog | grep -oE 'brain model (ready|unavailable).*' | tail -1 | cut -c1-200)
+    case "$r" in *ready*) result "PASS T12 reaction core loaded ($r)";; *) result "FAIL T12 $r";; esac
+  else
+    result "FAIL T12 model never reported"
+  fi
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  if wait_log 'model intent=' 20; then result "INFO T12 $(plog | grep -oE 'model intent=.*' | tail -1)"; else result "FAIL T12 no model intent in 20 s"; fi
+  stroke_test T12s 13_stroke_model
+  if grep -qE 'model intent=(enjoy_pet|annoyed|refuse)' "$OUT/logcat_T12s.txt"; then
+    result "PASS T12 model reacts to the stroke ($(grep -oE 'model intent=(enjoy_pet|annoyed|refuse)[^ ]*' "$OUT/logcat_T12s.txt" | head -1))"
+  else
+    result "FAIL T12 model did not react to the stroke ($(grep -oE 'model intent=[a-z_]+' "$OUT/logcat_T12s.txt" | sort | uniq -c | tr '\n' ' '))"
+  fi
+else
+  result "FAIL T12 brain switch not found"
+fi
+
+# ---- T10（透明模式）----
+log "T10 pass-through"
+launch; sleep 4; to_top
+if tap_scroll "透明模式：點擊會穿過貓" t10; then
+  if wait_log 'passthrough true' 10; then
+    adb shell input keyevent KEYCODE_HOME; sleep 3
+    pet_up t10
+    if grep -A8 "u0 $PKG}" "$OUT/dumpsys_t10.txt" | grep -q 'NOT_TOUCHABLE'; then
+      result "PASS T10 pass-through on: window is NOT_TOUCHABLE ($(grep -oE 'passthrough applied true.*' "$OUT/logcat_live.txt" | tail -1))"
+    else
+      result "FAIL T10 pass-through logged but window still touchable"
+    fi
+    xy=$(xy_of head "$(still_line)")
+    if [ -n "$xy" ]; then
+      n0=$(plog | wc -l)
+      adb shell input tap $xy; sleep 2
+      if plog | tail -n +$((n0 + 1)) | grep -q 'touch '; then result "FAIL T10 tap still reached the cat"; else result "PASS T10 tap on the cat passes through"; fi
+    fi
+    adb shell dumpsys notification --noredact 2>/dev/null | grep -i -B2 -A2 '透明模式' | head -8 > "$OUT/notification_t10.txt" || true
+    if [ -s "$OUT/notification_t10.txt" ]; then result "INFO T10 notification has the pass-through button"; else result "INFO T10 notification button not seen in dumpsys"; fi
+    TILE="$PKG/flutter.overlay.window.flutter_overlay_window.PetPassThroughTile"
+    adb shell cmd statusbar add-tile "$TILE" >> "$OUT/emulator_steps.txt" 2>&1
+    sleep 1
+    n0=$(plog | wc -l)
+    adb shell cmd statusbar click-tile "$TILE" >> "$OUT/emulator_steps.txt" 2>&1
+    sleep 3; adb shell cmd statusbar collapse > /dev/null 2>&1
+    if plog | tail -n +$((n0 + 1)) | grep -q 'passthrough false'; then result "PASS T10 quick settings tile turns pass-through off"; else result "FAIL T10 tile click had no effect"; fi
+  else
+    result "FAIL T10 pass-through never applied ($(grep -a 'PetOverlay' "$OUT/logcat_live.txt" | grep -i passthrough | tail -1))"
+  fi
+else
+  result "FAIL T10 pass-through switch not found"
 fi
 
 # ---- T8 ----

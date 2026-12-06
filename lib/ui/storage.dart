@@ -15,6 +15,8 @@ class PetProfile {
     this.mic = false,
     this.camera = false,
     this.look = 1,
+    this.brain = 0,
+    this.parallax = true,
   });
 
   String name;
@@ -29,6 +31,13 @@ class PetProfile {
   /// 外觀：0 = 2D 手繪、1 = 3D（可行性實驗；手機不支援時自動退回 2D）
   int look;
   static const List<String> lookLabels = ['2D 手繪', '3D 實驗'];
+
+  /// 大腦：0 = v0.3 規則、1 = 反應核心（模型，第 0 階段：向規則學來的）
+  int brain;
+  static const List<String> brainLabels = ['v0.3 規則', '反應核心（模型）'];
+
+  /// 舞台深度 C：3D 時手機一歪就看到貓的一點側面
+  bool parallax;
 
   /// 每個世界單位在螢幕上幾 dp
   static const List<double> scales = [1.5, 2.0, 2.6];
@@ -45,6 +54,8 @@ class PetProfile {
         'mic': mic,
         'camera': camera,
         'look': look,
+        'brain': brain,
+        'parallax': parallax,
       };
 
   factory PetProfile.fromJson(Map<String, dynamic> m) => PetProfile(
@@ -55,6 +66,8 @@ class PetProfile {
         mic: m['mic'] as bool? ?? false,
         camera: m['camera'] as bool? ?? false,
         look: (m['look'] as num?)?.toInt() ?? 1,
+        brain: (m['brain'] as num?)?.toInt() ?? 0,
+        parallax: m['parallax'] as bool? ?? true,
       );
 }
 

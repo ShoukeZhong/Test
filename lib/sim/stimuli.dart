@@ -7,6 +7,7 @@ class Stimuli {
   double soundLevel = 0; // 0..1，相對環境底噪
   bool loudOnset = false; // 突然的大聲（拍手、東西掉落）
   double voiceSeconds = 0; // 持續像說話／叫名字的聲音
+  bool voiceNow = false; // 最近一段聲音像人在說話（反應核心用）
 
   // 視覺（前鏡頭）
   bool cameraOn = false;
