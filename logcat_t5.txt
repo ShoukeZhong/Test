@@ -1,0 +1,67 @@
+12-06 07:57:34.316 I/flutter ( 4294): [pet] overlay shown
+12-06 07:57:35.999 I/flutter ( 4294): [pet] overlay shown 咪咪 size=1 density=2.625 screen=411x914dp status=49 nav=24 sdk=34
+12-06 07:57:36.452 I/flutter ( 4294): [pet] window -> small 220,810 135x84
+12-06 07:57:36.517 I/flutter ( 4294): [pet] window small ready 135x84
+12-06 07:57:44.305 I/flutter ( 4294): [pet] tick look=2d brain=rules act=rest mode=ground win=small x=143.9 vx=0.0 back=753,2279 head=825,2241 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:57:53.485 I/flutter ( 4294): [pet] perf look=2d fps=17.9 ui50=0.5 ui90=6.8 rs50=251.6 rs90=719.3 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:57:53.664 I/flutter ( 4294): [pet] tick look=2d brain=rules act=rest mode=ground win=small x=143.9 vx=0.0 back=753,2279 head=829,2238 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:57:56.960 I/flutter ( 4294): [pet] tick look=2d brain=rules act=rest mode=ground win=small x=143.9 vx=0.0 back=753,2279 head=829,2238 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:00.710 I/flutter ( 4294): [pet] perf look=2d fps=23.4 ui50=0.5 ui90=8.0 rs50=2.5 rs90=224.9 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:00.718 I/flutter ( 4294): [pet] tick look=2d brain=rules act=rest mode=ground win=small x=143.9 vx=0.0 back=753,2279 head=829,2238 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:03.683 I/flutter ( 4294): [pet] tick look=2d brain=rules act=rest mode=ground win=small x=143.9 vx=0.0 back=753,2279 head=829,2238 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:05.808 I/flutter ( 4294): [pet] act=explore
+12-06 07:58:06.211 I/flutter ( 4294): [pet] perf look=2d fps=25.3 ui50=0.6 ui90=15.4 rs50=3.6 rs90=187.6 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:06.331 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=143.3 vx=-8.2 back=752,2276 head=768,2237 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:10.759 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=129.6 vx=-13.5 back=683,2258 head=602,2231 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:15.101 I/flutter ( 4294): [pet] perf look=2d fps=22.1 ui50=0.7 ui90=21.3 rs50=10.7 rs90=332.3 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:15.105 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=115.9 vx=-13.5 back=611,2258 head=529,2230 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:18.741 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=102.2 vx=-13.5 back=539,2257 head=457,2230 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:23.071 I/flutter ( 4294): [pet] perf look=2d fps=23.8 ui50=0.7 ui90=11.8 rs50=16.0 rs90=294.1 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:23.141 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=88.6 vx=-7.2 back=468,2257 head=386,2230 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:27.104 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=88.5 vx=0.0 back=467,2264 head=378,2298 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:28.460 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 07:58:28.463 I/flutter ( 4294): [pet] touch stroke region=head speed=2645
+12-06 07:58:28.464 I/flutter ( 4294): [pet] act=petted
+12-06 07:58:28.464 I/flutter ( 4294): [pet] swat (pleasure=0.00 overstim=0.00)
+12-06 07:58:29.321 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 07:58:29.336 I/flutter ( 4294): [pet] touch stroke region=head speed=868
+12-06 07:58:30.046 I/flutter ( 4294): [pet] perf look=2d fps=23.0 ui50=0.6 ui90=5.7 rs50=6.1 rs90=294.7 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:30.421 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 07:58:30.473 I/flutter ( 4294): [pet] touch stroke region=back speed=114
+12-06 07:58:30.590 I/flutter ( 4294): [pet] purr haptic on
+12-06 07:58:30.881 I/flutter ( 4294): [pet] purr haptic off
+12-06 07:58:30.973 I/flutter ( 4294): [pet] tick look=2d brain=rules act=petted mode=ground win=small x=88.5 vx=0.0 back=467,2290 head=390,2270 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:33.667 I/flutter ( 4294): [pet] tick look=2d brain=rules act=petted mode=ground win=small x=88.5 vx=0.0 back=467,2292 head=391,2272 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:34.501 I/flutter ( 4294): [pet] act=explore
+12-06 07:58:36.332 I/flutter ( 4294): [pet] perf look=2d fps=22.6 ui50=0.6 ui90=10.6 rs50=13.6 rs90=214.8 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:36.884 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=78.3 vx=-13.5 back=414,2257 head=333,2230 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:40.604 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=64.5 vx=-13.5 back=342,2256 head=260,2229 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:43.243 I/flutter ( 4294): [pet] perf look=2d fps=26.5 ui50=0.6 ui90=8.3 rs50=3.4 rs90=227.0 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:44.014 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=50.6 vx=-13.5 back=268,2256 head=186,2229 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:46.501 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=37.1 vx=-13.5 back=197,2256 head=116,2229 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:48.616 I/flutter ( 4294): [pet] perf look=2d fps=24.5 ui50=0.5 ui90=3.0 rs50=3.3 rs90=150.6 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:49.216 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=32.3 vx=0.0 back=172,2263 head=84,2294 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:49.774 I/flutter ( 4294): [pet] touch down mode=pet region=head
+12-06 07:58:49.780 I/flutter ( 4294): [pet] touch poke
+12-06 07:58:51.941 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=32.3 vx=0.0 back=172,2265 head=83,2298 fear=0.14 fatigue=0.40 (physical px)
+12-06 07:58:54.307 I/flutter ( 4294): [pet] perf look=2d fps=24.8 ui50=0.4 ui90=3.9 rs50=15.3 rs90=234.5 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:54.882 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=32.3 vx=0.0 back=172,2265 head=83,2298 fear=0.14 fatigue=0.40 (physical px)
+12-06 07:58:57.220 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 07:58:57.721 I/flutter ( 4294): [pet] grab at 32.8,12.7
+12-06 07:58:57.721 I/flutter ( 4294): [pet] act=held
+12-06 07:58:57.722 I/flutter ( 4294): [pet] tick look=2d brain=rules act=held mode=held win=small x=40.2 vx=13.5 back=194,2252 head=274,2222 fear=0.29 fatigue=0.40 (physical px)
+12-06 07:58:57.724 I/flutter ( 4294): [pet] window -> full 0,0 411x914
+12-06 07:58:57.933 I/flutter ( 4294): [pet] window full ready 411x914
+12-06 07:59:00.959 I/flutter ( 4294): [pet] perf look=2d fps=20.7 ui50=0.5 ui90=3.5 rs50=34.1 rs90=234.6 ms cur=900mA lvl=100% chg=true sleepy=false win=full
+12-06 07:59:01.521 I/flutter ( 4294): [pet] tick look=2d brain=rules act=held mode=held win=full x=40.2 vx=13.5 back=167,954 head=126,878 fear=0.29 fatigue=0.41 (physical px)
+12-06 07:59:05.855 I/flutter ( 4294): [pet] tick look=2d brain=rules act=held mode=held win=full x=40.2 vx=13.5 back=169,883 head=125,808 fear=0.29 fatigue=0.41 (physical px)
+12-06 07:59:08.540 I/flutter ( 4294): [pet] release v=2,-0 angle=1.61
+12-06 07:59:09.119 I/flutter ( 4294): [pet] perf look=2d fps=21.0 ui50=0.7 ui90=8.8 rs50=70.7 rs90=370.6 ms cur=900mA lvl=100% chg=true sleepy=false win=full
+12-06 07:59:10.328 I/flutter ( 4294): [pet] tick look=2d brain=rules act=held mode=air win=full x=40.2 vx=13.5 back=167,1260 head=248,1231 fear=0.29 fatigue=0.41 (physical px)
+12-06 07:59:12.458 I/flutter ( 4294): [pet] landed impact=541 tilt=0.00
+12-06 07:59:12.483 I/flutter ( 4294): [pet] act=land
+12-06 07:59:13.967 I/flutter ( 4294): [pet] act=startle
+12-06 07:59:14.406 I/flutter ( 4294): [pet] tick look=2d brain=rules act=startle mode=ground win=full x=33.6 vx=7.0 back=174,2277 head=256,2256 fear=0.66 fatigue=0.41 (physical px)
+12-06 07:59:15.241 I/flutter ( 4294): [pet] window -> small -8,810 135x84
+12-06 07:59:15.938 I/flutter ( 4294): [pet] window small ready 135x84
+12-06 07:59:17.460 I/flutter ( 4294): [pet] perf look=2d fps=21.6 ui50=0.6 ui90=2.7 rs50=46.7 rs90=341.6 ms cur=900mA lvl=100% chg=true sleepy=false win=small

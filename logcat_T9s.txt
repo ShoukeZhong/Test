@@ -1,0 +1,13 @@
+12-06 08:00:37.086 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 08:00:37.126 I/flutter ( 4294): [pet] touch stroke region=back speed=103
+12-06 08:00:37.330 I/flutter ( 4294): [pet] act=petted
+12-06 08:00:37.330 I/flutter ( 4294): [pet] swat (pleasure=-0.35 overstim=0.00)
+12-06 08:00:37.330 I/flutter ( 4294): [pet] tick look=3d brain=rules act=petted mode=ground win=small eye=-0.0,0.0 x=178.2 vx=0.0 back=953,2219 head=856,2230 fear=0.44 fatigue=0.41 (physical px)
+12-06 08:00:37.977 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 08:00:38.047 I/flutter ( 4294): [pet] touch stroke region=back speed=250
+12-06 08:00:38.959 I/flutter ( 4294): [pet] act=explore
+12-06 08:00:39.016 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 08:00:39.039 I/flutter ( 4294): [pet] touch stroke region=back speed=205
+12-06 08:00:39.487 I/flutter ( 4294): [pet] act=petted
+12-06 08:00:39.554 I/flutter ( 4294): [pet] perf look=3d fps=20.8 ui50=2.9 ui90=44.5 rs50=215.2 rs90=423.9 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 08:00:43.008 I/flutter ( 4294): [pet] tick look=3d brain=rules act=petted mode=ground win=small eye=-0.0,0.0 x=178.2 vx=0.0 back=953,2218 head=853,2229 fear=0.48 fatigue=0.42 (physical px)

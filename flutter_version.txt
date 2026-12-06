@@ -1,0 +1,4 @@
+Flutter 3.50.2 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision 7ba05ddf9b (33 hours ago) • 2026-12-04 15:16:04 -0800
+Engine • hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (3 days ago) • 2026-12-02 22:13:26.000Z
+Tools • Dart 3.14.2 • DevTools 2.61.0

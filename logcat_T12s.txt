@@ -1,0 +1,15 @@
+12-06 08:01:57.544 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 08:01:58.437 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 08:01:58.472 I/flutter ( 4294): [pet] touch stroke region=back speed=103
+12-06 08:01:58.669 I/flutter ( 4294): [pet] tick look=3d brain=model:sleep act=sleep mode=ground win=small eye=0.0,0.0 x=178.4 vx=0.0 back=953,2220 head=855,2229 fear=0.02 fatigue=0.41 (physical px)
+12-06 08:01:58.808 I/flutter ( 4294): [pet] model intent=enjoy_pet p=0.85 fear=0.02 step=13
+12-06 08:01:58.808 I/flutter ( 4294): [pet] act=petted
+12-06 08:01:59.292 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 08:01:59.334 I/flutter ( 4294): [pet] touch stroke region=back speed=75
+12-06 08:01:59.480 I/flutter ( 4294): [pet] purr haptic on
+12-06 08:01:59.755 I/flutter ( 4294): [pet] purr haptic off
+12-06 08:01:59.788 I/flutter ( 4294): [pet] perf look=3d fps=23.0 ui50=2.3 ui90=66.2 rs50=215.3 rs90=444.8 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 08:02:03.254 I/flutter ( 4294): [pet] tick look=3d brain=model:enjoy_pet act=petted mode=ground win=small eye=0.0,0.0 x=178.4 vx=0.0 back=954,2218 head=854,2229 fear=0.03 fatigue=0.41 (physical px)
+12-06 08:02:05.140 I/flutter ( 4294): [pet] act=rest
+12-06 08:02:05.288 I/flutter ( 4294): [pet] model intent=explore p=0.25 fear=0.03 step=27
+12-06 08:02:05.288 I/flutter ( 4294): [pet] act=explore

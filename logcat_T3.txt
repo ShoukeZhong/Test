@@ -1,0 +1,16 @@
+12-06 07:58:28.460 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 07:58:28.463 I/flutter ( 4294): [pet] touch stroke region=head speed=2645
+12-06 07:58:28.464 I/flutter ( 4294): [pet] act=petted
+12-06 07:58:28.464 I/flutter ( 4294): [pet] swat (pleasure=0.00 overstim=0.00)
+12-06 07:58:29.321 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 07:58:29.336 I/flutter ( 4294): [pet] touch stroke region=head speed=868
+12-06 07:58:30.046 I/flutter ( 4294): [pet] perf look=2d fps=23.0 ui50=0.6 ui90=5.7 rs50=6.1 rs90=294.7 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:30.421 I/flutter ( 4294): [pet] touch down mode=pet region=back
+12-06 07:58:30.473 I/flutter ( 4294): [pet] touch stroke region=back speed=114
+12-06 07:58:30.590 I/flutter ( 4294): [pet] purr haptic on
+12-06 07:58:30.881 I/flutter ( 4294): [pet] purr haptic off
+12-06 07:58:30.973 I/flutter ( 4294): [pet] tick look=2d brain=rules act=petted mode=ground win=small x=88.5 vx=0.0 back=467,2290 head=390,2270 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:33.667 I/flutter ( 4294): [pet] tick look=2d brain=rules act=petted mode=ground win=small x=88.5 vx=0.0 back=467,2292 head=391,2272 fear=0.00 fatigue=0.40 (physical px)
+12-06 07:58:34.501 I/flutter ( 4294): [pet] act=explore
+12-06 07:58:36.332 I/flutter ( 4294): [pet] perf look=2d fps=22.6 ui50=0.6 ui90=10.6 rs50=13.6 rs90=214.8 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:36.884 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=78.3 vx=-13.5 back=414,2257 head=333,2230 fear=0.00 fatigue=0.40 (physical px)

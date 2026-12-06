@@ -1,0 +1,16 @@
+12-06 07:57:53.485 I/flutter ( 4294): [pet] perf look=2d fps=17.9 ui50=0.5 ui90=6.8 rs50=251.6 rs90=719.3 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:00.710 I/flutter ( 4294): [pet] perf look=2d fps=23.4 ui50=0.5 ui90=8.0 rs50=2.5 rs90=224.9 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:06.211 I/flutter ( 4294): [pet] perf look=2d fps=25.3 ui50=0.6 ui90=15.4 rs50=3.6 rs90=187.6 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:15.101 I/flutter ( 4294): [pet] perf look=2d fps=22.1 ui50=0.7 ui90=21.3 rs50=10.7 rs90=332.3 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:23.071 I/flutter ( 4294): [pet] perf look=2d fps=23.8 ui50=0.7 ui90=11.8 rs50=16.0 rs90=294.1 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:30.046 I/flutter ( 4294): [pet] perf look=2d fps=23.0 ui50=0.6 ui90=5.7 rs50=6.1 rs90=294.7 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:36.332 I/flutter ( 4294): [pet] perf look=2d fps=22.6 ui50=0.6 ui90=10.6 rs50=13.6 rs90=214.8 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:43.243 I/flutter ( 4294): [pet] perf look=2d fps=26.5 ui50=0.6 ui90=8.3 rs50=3.4 rs90=227.0 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:48.616 I/flutter ( 4294): [pet] perf look=2d fps=24.5 ui50=0.5 ui90=3.0 rs50=3.3 rs90=150.6 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:58:54.307 I/flutter ( 4294): [pet] perf look=2d fps=24.8 ui50=0.4 ui90=3.9 rs50=15.3 rs90=234.5 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:59:00.959 I/flutter ( 4294): [pet] perf look=2d fps=20.7 ui50=0.5 ui90=3.5 rs50=34.1 rs90=234.6 ms cur=900mA lvl=100% chg=true sleepy=false win=full
+12-06 07:59:09.119 I/flutter ( 4294): [pet] perf look=2d fps=21.0 ui50=0.7 ui90=8.8 rs50=70.7 rs90=370.6 ms cur=900mA lvl=100% chg=true sleepy=false win=full
+12-06 07:59:17.460 I/flutter ( 4294): [pet] perf look=2d fps=21.6 ui50=0.6 ui90=2.7 rs50=46.7 rs90=341.6 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:59:24.914 I/flutter ( 4294): [pet] perf look=2d fps=21.8 ui50=0.7 ui90=15.5 rs50=6.0 rs90=192.2 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:59:29.642 I/flutter ( 4294): [pet] perf look=2d fps=22.0 ui50=0.6 ui90=12.9 rs50=51.3 rs90=131.9 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+12-06 07:59:32.450 I/flutter ( 4294): [pet] perf look=2d fps=23.8 ui50=0.5 ui90=1.7 rs50=5.8 rs90=65.8 ms cur=900mA lvl=100% chg=true sleepy=false win=small

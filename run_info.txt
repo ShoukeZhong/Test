@@ -1,0 +1,7 @@
+commit: f0aa9a0c0a40df5dec7f3fcbd4628147449beb76
+branch: pet-life
+run: https://github.com/ShoukeZhong/Test/actions/runs/47624546800
+analyze: success
+unit: success
+build: success
+emulator: success

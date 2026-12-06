@@ -1,0 +1,5 @@
+            timeout=unknown
+            actions={
+                [0] "關閉透明模式" -> PendingIntent{77f5b5d: PendingIntentRecord{e0d495c com.joker.pet_overlay broadcastIntent (allowlist: 31ae450:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+              }
+            extras={

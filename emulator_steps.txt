@@ -1,0 +1,52 @@
+[emu] install
+Performing Streamed Install
+Success
+Physical size: 1080x2400
+Physical density: 420
+[emu] screen 1080x2400
+      draganddrop <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      motionevent <DOWN|UP|MOVE|CANCEL> <x> <y> (Default: touchscreen)
+[emu] T1 launch control app
+[emu] tap '2D 手繪' at 291 1160
+[emu] tap '讓牠出現在螢幕上' at 540 852
+[emu] T2 home screen
+[emu] frame diff home a/b = 371 px
+[emu] T3 stroke the back
+12-06 07:58:27.104 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=88.5 vx=0.0 back=467,2264 head=378,2298 fear=0.00 fatigue=0.40 (physical px)
+[emu] T3 back at 467,2264 swipe to 289 (look=2d)
+[emu] T4 poke the head
+12-06 07:58:49.216 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=32.3 vx=0.0 back=172,2263 head=84,2294 fear=0.00 fatigue=0.40 (physical px)
+[emu] T5 long-press, lift, release
+12-06 07:58:54.882 I/flutter ( 4294): [pet] tick look=2d brain=rules act=explore mode=ground win=small x=32.3 vx=0.0 back=172,2265 head=83,2298 fear=0.14 fatigue=0.40 (physical px)
+[emu] grab at 172,2265
+[emu] centroid y held=917 landed=2269
+[emu] window back to small
+[emu] T6 another app (dialer)
+[emu] T9 switch to 3D
+[emu] tap '3D 實驗' at 789 1286
+[emu] frame diff 3d a/b = 8375 px
+12-06 08:00:31.920 I/flutter ( 4294): [pet] tick look=3d brain=rules act=startle mode=ground win=small eye=-0.0,0.0 x=178.2 vx=0.0 back=953,2220 head=853,2230 fear=0.45 fatigue=0.41 (physical px)
+[emu] T9s back at 953,2220 swipe to 753 (look=3d)
+[emu] T11 parallax
+OK
+OK
+OK
+[emu] T11 eye.x upright=-0.0 tilted=-112.9 after9s=-4.8
+[emu] T12 model brain
+[emu] tap '反應核心（模型）' at 789 1644 (scrolled 1)
+12-06 08:01:50.644 I/flutter ( 4294): [pet] tick look=3d brain=model:sleep act=sleep mode=ground win=small eye=0.0,0.0 x=178.4 vx=0.0 back=953,2219 head=856,2230 fear=0.06 fatigue=0.41 (physical px)
+[emu] T12s back at 953,2219 swipe to 759 (look=3d)
+[emu] T10 pass-through
+[emu] tap '透明模式：點擊會穿過貓' at 540 1487 (scrolled 1)
+12-06 08:03:04.181 I/flutter ( 4294): [pet] tick look=3d brain=model:explore act=explore mode=ground win=small eye=0.0,0.0 x=178.4 vx=0.0 back=918,2219 head=1023,2239 fear=0.02 fatigue=0.42 (physical px)
+[emu] T7 microphone switch (info)
+[emu] tap '麥克風：聽得到你' at 540 1800
+12-06 07:57:35.999 I/flutter ( 4294): [pet] overlay shown 咪咪 size=1 density=2.625 screen=411x914dp status=49 nav=24 sdk=34
+12-06 08:03:31.823 I/flutter ( 4294): [pet] overlay hidden
+12-06 08:03:31.952 I/flutter ( 4294): [pet] overlay shown
+12-06 08:03:32.336 I/flutter ( 4294): [pet] overlay shown 咪咪 size=1 density=2.625 screen=411x914dp status=49 nav=24 sdk=34
+12-06 08:03:33.711 I/flutter ( 4294): [pet] mic on
+[emu] tap '麥克風：聽得到你' at 540 1800
+[emu] T7 mic switched off again
+[emu] T8 hide
+[emu] tap '收起來' at 540 852

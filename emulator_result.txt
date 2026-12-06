@@ -1,0 +1,22 @@
+PASS T1 overlay shown
+PASS T2 cat visible over launcher and animating (2264 753 2269)
+PASS T3 stroke -> petted (touch stroke region=head)
+PASS T4 tap -> poke
+PASS T5 picked up (y=917), dropped and landed (y=2269)
+PASS T6 cat floats over another app
+PASS T9 3D renderer loaded (3d ready in 2791 ms joints=22 clips=Survey,Walk,Run)
+PASS T9 3D cat visible over launcher and animating (2905 936 2239)
+PASS T9s stroke -> petted (touch stroke region=back)
+INFO T9 2D perf: look=2d fps=23.8 ui50=0.5 ui90=1.7 rs50=5.8 rs90=65.8 ms cur=900mA lvl=100% chg=true sleepy=false win=small
+INFO T9 3D perf: look=3d fps=20.2 ui50=5.6 ui90=101.7 rs50=195.6 rs90=387.6 ms cur=900mA lvl=100% chg=true sleepy=true win=small
+PASS T11 parallax: tilt moves the eye (x -0.0 -> -112.9) and it settles back (-4.8)
+PASS T12 reaction core loaded (brain model ready in 261 ms params=78091)
+INFO T12 model intent=sleep p=1.00 fear=0.16 step=1
+PASS T12s stroke -> petted (touch stroke region=back)
+PASS T12 model reacts to the stroke (model intent=enjoy_pet)
+PASS T10 pass-through on: window is NOT_TOUCHABLE (passthrough applied true flags=0x1010318 alpha=0.8)
+PASS T10 tap on the cat passes through
+INFO T10 notification has the pass-through button
+PASS T10 quick settings tile turns pass-through off
+INFO T7 mic on inside overlay
+PASS T8 hide works
