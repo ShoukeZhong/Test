@@ -1,0 +1,5 @@
+# 感知層 v1（python -m perception.encode）；Kaggle 已經有 numpy、opencv、torch
+numpy>=1.26
+opencv-python-headless>=4.8
+mediapipe>=0.10.14
+silero-vad>=6

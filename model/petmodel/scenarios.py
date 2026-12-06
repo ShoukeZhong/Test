@@ -11,7 +11,6 @@ from typing import Callable
 
 import numpy as np
 
-from .runtime import ModelPets
 from .schema import DT, I
 from .teacher import Needs, Stim, Teacher, Traits
 
@@ -107,6 +106,8 @@ def run_teacher(sc: Scenario, seeds: int) -> np.ndarray:
 
 def run_model(sc: Scenario, model, seeds: int, device: str = "cpu", switch_min: float = 0.0,
               temperature: float = 1.0) -> np.ndarray:
+    from .runtime import ModelPets  # 需要 PyTorch；只跑老師時不用裝
+
     warm, n = int(sc.warmup / DT), int(sc.seconds / DT)
     start = I["sleep"] if sc.asleep else I["rest"]
     pets = ModelPets(model, [sc.traits] * seeds, [sc.needs] * seeds, [start] * seeds, device=device, seed=20_000,
