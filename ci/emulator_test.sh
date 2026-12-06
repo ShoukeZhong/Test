@@ -74,7 +74,8 @@ tap_scroll() {  # 設定頁往下捲著找文字並點下去：tap_scroll 文字
     dismiss_dialogs
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/ui_$2.xml" > /dev/null 2>&1
-    if xy=$(python3 ci/find_tap.py "$OUT/ui_$2.xml" "$1"); then
+    # 貓走在畫面最下面，牠的視窗會擋住點擊：要點的東西在下面 30% 就再往上捲
+    if xy=$(python3 ci/find_tap.py "$OUT/ui_$2.xml" "$1") && [ "${xy#* }" -lt $((SH * 7 / 10)) ]; then
       log "tap '$1' at $xy (scrolled $k)"
       adb shell input tap $xy
       return 0
@@ -241,21 +242,6 @@ log "T6 another app (dialer)"
 adb shell am start -a android.intent.action.DIAL > /dev/null 2>&1; sleep 5; dismiss_dialogs; sleep 1; shot 8_over_dialer
 if pet_up t6 && pet_seen 8_over_dialer; then result "PASS T6 cat floats over another app"; else result "FAIL T6 cat not over other app"; fi
 
-# ---- T7 ----
-log "T7 microphone switch (info)"
-launch; sleep 5
-adb shell input swipe $((SW / 2)) $((SH * 8 / 10)) $((SW / 2)) $((SH * 2 / 10)) 400; sleep 1   # 開關在頁面下方，先往下捲
-if tap_label "麥克風：聽得到你" t7; then
-  sleep 8
-  plog | grep -E 'mic |foreground|overlay (shown|hidden)' | tail -5 >> "$OUT/emulator_steps.txt"
-  if plog | grep -q 'mic on'; then result "INFO T7 mic on inside overlay"; else result "INFO T7 mic did not start (see logcat)"; fi
-  # 模擬器的麥克風會一直送很大的雜音（12/06：一直觸發「突然大聲」、貓一直受驚），之後的測試要關掉
-  if tap_label "麥克風：聽得到你" t7off; then sleep 8; log "T7 mic switched off again"; fi
-else
-  result "INFO T7 mic switch not found"
-fi
-adb shell dumpsys vibrator_manager 2>/dev/null | grep -i -A2 "$PKG" | head -20 > "$OUT/vibrator.txt" || true
-
 # ---- T9（3D）----
 log "T9 switch to 3D"
 plog | grep -E '\] perf look=2d' > "$OUT/perf_2d.txt"
@@ -363,6 +349,22 @@ if tap_scroll "透明模式：點擊會穿過貓" t10; then
 else
   result "FAIL T10 pass-through switch not found"
 fi
+
+# ---- T7 ----
+log "T7 microphone switch (info)"
+launch; sleep 5
+adb shell input swipe $((SW / 2)) $((SH * 8 / 10)) $((SW / 2)) $((SH * 2 / 10)) 400; sleep 1   # 開關在頁面下方，先往下捲
+if tap_label "麥克風：聽得到你" t7; then
+  sleep 8
+  plog | grep -E 'mic |foreground|overlay (shown|hidden)' | tail -5 >> "$OUT/emulator_steps.txt"
+  if plog | grep -q 'mic on'; then result "INFO T7 mic on inside overlay"; else result "INFO T7 mic did not start (see logcat)"; fi
+  # 模擬器的麥克風會一直送很大的雜音（12/06：一直觸發「突然大聲」、貓嚇到之後很久才平復），
+  # 所以 T7 排在最後，測完再關掉
+  if tap_label "麥克風：聽得到你" t7off; then sleep 8; log "T7 mic switched off again"; fi
+else
+  result "INFO T7 mic switch not found"
+fi
+adb shell dumpsys vibrator_manager 2>/dev/null | grep -i -A2 "$PKG" | head -20 > "$OUT/vibrator.txt" || true
 
 # ---- T8 ----
 log "T8 hide"
