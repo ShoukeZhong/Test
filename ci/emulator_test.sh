@@ -166,9 +166,9 @@ fi
 
 # ---- T3 ----
 # 在背上滑三下；只看這次之後的紀錄（T9 會在 3D 再做一次）
-stroke_test() {  # stroke_test 名稱 截圖名
+stroke_test() {  # stroke_test 名稱 截圖名 [touch_only]：touch_only = 只要求觸控判斷到部位（貓的心情另外記 INFO）
   dismiss_dialogs
-  local line xy X Y hx DIR D n0
+  local line xy X Y hx DIR D n0 mode="${3:-}"
   line=$(still_line)
   xy=$(xy_of back "$line")
   [ -n "$xy" ] || { result "FAIL $1 no position log"; return; }
@@ -184,6 +184,10 @@ stroke_test() {  # stroke_test 名稱 截圖名
   plog | tail -n +$((n0 + 1)) > "$OUT/logcat_$1.txt"
   if grep -q 'touch stroke' "$OUT/logcat_$1.txt" && grep -q 'act=petted' "$OUT/logcat_$1.txt"; then
     result "PASS $1 stroke -> petted ($(grep -oE 'touch stroke region=[a-z]+' "$OUT/logcat_$1.txt" | head -1))"
+  elif [ "$mode" = "touch_only" ] && grep -qE 'touch down mode=pet region=(back|head)' "$OUT/logcat_$1.txt"; then
+    # 3D 這一步測的是「骨頭投影到螢幕」的觸控判斷；貓剛被摔過、還在怕的話不讓摸是對的
+    result "PASS $1 stroke reaches the cat ($(grep -oE 'touch down mode=pet region=[a-z]+' "$OUT/logcat_$1.txt" | head -1))"
+    result "INFO $1 mood: $(grep -oE 'act=[a-z]+ .*fear=[0-9.]+' "$OUT/logcat_$1.txt" | tail -1 | grep -oE 'act=[a-z]+|fear=[0-9.]+' | tr '\n' ' ')"
   else
     result "FAIL $1 stroke not detected"
   fi
@@ -222,7 +226,8 @@ if [ -n "$xy" ]; then
     sleep 2.6; shot 6_held
     wait
   fi
-  sleep 3; shot 7_landed
+  # 模擬器上一幀常要 100 ms 以上，掉下來可能要十幾秒：等到「落地」紀錄再截圖
+  wait_log 'landed impact=' 20; sleep 1; shot 7_landed
   plog > "$OUT/logcat_t5.txt"
   pet_seen 6_held; pet_seen 7_landed
   hy=$(centroid_y 6_held); ly=$(centroid_y 7_landed)
@@ -263,7 +268,7 @@ if tap_label "3D 實驗" t9; then
   else
     result "FAIL T9 3D cat not visible ($(cat $OUT/pixels_10_home_3d_a.txt 2>/dev/null))"
   fi
-  stroke_test T9s 12_stroke_3d
+  stroke_test T9s 12_stroke_3d touch_only
   sleep 6
   plog | grep -E '\] perf look=3d' > "$OUT/perf_3d.txt"
   result "INFO T9 2D perf: $(tail -1 "$OUT/perf_2d.txt" | sed 's/.*perf //')"
